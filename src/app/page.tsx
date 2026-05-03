@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useEffect } from 'react';
@@ -11,7 +12,9 @@ import {
   Activity, 
   Users,
   ArrowUpRight,
-  Leaf
+  Leaf,
+  LogIn,
+  LayoutDashboard
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import Link from 'next/link';
@@ -19,12 +22,49 @@ import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 
 export default function DashboardPage() {
-  const { events, results, scores } = useMockStore();
+  const { events, results, scores, currentUser, login } = useMockStore();
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
     setMounted(true);
   }, []);
+
+  if (!mounted) return null;
+
+  if (!currentUser) {
+    return (
+      <div className="flex min-h-screen bg-background items-center justify-center p-4">
+        <Card className="max-w-md w-full border-border bg-card shadow-2xl">
+          <CardHeader className="text-center">
+            <div className="mx-auto w-16 h-16 rounded-2xl bg-primary flex items-center justify-center glow-primary mb-4">
+              <ShieldCheck className="text-white w-10 h-10" />
+            </div>
+            <CardTitle className="text-3xl font-headline font-bold text-white">CloudTab</CardTitle>
+            <CardDescription className="text-lg">Sustainable Event Management & Tabulation</CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4 pt-4">
+            <p className="text-center text-muted-foreground mb-8">
+              Welcome back. Please select a role to access the municipal competition dashboard.
+            </p>
+            <div className="grid grid-cols-1 gap-3">
+              <Button onClick={() => login('admin')} className="h-12 bg-primary hover:bg-primary/90 gap-2 font-bold">
+                <ShieldCheck className="w-5 h-5" />
+                Login as Administrator
+              </Button>
+              <Button onClick={() => login('organizer')} variant="outline" className="h-12 border-white/10 gap-2">
+                <Users className="w-5 h-5" />
+                Login as Organizer
+              </Button>
+              <Button onClick={() => login('judge')} variant="outline" className="h-12 border-white/10 gap-2">
+                <Trophy className="w-5 h-5" />
+                Login as Judge
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
 
   const stats = [
     { label: 'Active Events', value: events.length, icon: Calendar, color: 'text-primary' },
@@ -121,7 +161,7 @@ export default function DashboardPage() {
                           Judge <span className="text-primary font-bold">{score.judgeName || 'Anonymous'}</span> submitted a score of <span className="font-headline font-bold">{score.score}</span> for {events.find(e => e.id === score.eventId)?.name}.
                         </p>
                         <span className="text-xs text-muted-foreground">
-                          {mounted ? new Date(score.createdAt).toLocaleTimeString() : '...'}
+                          {new Date(score.createdAt).toLocaleTimeString()}
                         </span>
                       </div>
                     </div>

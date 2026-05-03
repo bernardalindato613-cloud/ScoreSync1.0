@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useEffect } from 'react';
@@ -20,16 +21,11 @@ export function useMockStore() {
     setEvents(globalEvents);
     setScores(globalScores);
     setResults(globalResults);
-    // Auto-login as admin for demo purposes if not set
-    if (!currentUser) {
-      const stored = localStorage.getItem('cloudtab_user');
-      if (stored) {
-        setCurrentUser(JSON.parse(stored));
-      } else {
-        const admin = MOCK_USERS[0];
-        setCurrentUser(admin);
-        localStorage.setItem('cloudtab_user', JSON.stringify(admin));
-      }
+    
+    // Check for stored user, but don't auto-login if empty
+    const stored = localStorage.getItem('cloudtab_user');
+    if (stored) {
+      setCurrentUser(JSON.parse(stored));
     }
   }, []);
 
@@ -39,7 +35,6 @@ export function useMockStore() {
   };
 
   const addScore = (score: Score) => {
-    // Prevent duplicates
     if (globalScores.find(s => s.eventId === score.eventId && s.judgeId === score.judgeId)) {
       throw new Error("Score already submitted by this judge.");
     }
@@ -75,7 +70,7 @@ export function useMockStore() {
     localStorage.removeItem('cloudtab_user');
   };
 
-  const login = (role: string) => {
+  const login = (role: 'admin' | 'judge' | 'organizer') => {
     const user = MOCK_USERS.find(u => u.role === role) || MOCK_USERS[0];
     setCurrentUser(user);
     localStorage.setItem('cloudtab_user', JSON.stringify(user));

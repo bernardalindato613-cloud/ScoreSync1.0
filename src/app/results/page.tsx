@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useEffect } from 'react';
@@ -19,12 +20,29 @@ import { Table, TableHeader, TableBody, TableHead, TableRow, TableCell } from '@
 import { cn } from '@/lib/utils';
 
 export default function ResultsPage() {
-  const { results, events } = useMockStore();
+  const { results, events, currentUser } = useMockStore();
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
     setMounted(true);
   }, []);
+
+  if (!mounted) return null;
+
+  if (!currentUser) {
+    return (
+      <div className="flex min-h-screen bg-background items-center justify-center p-4">
+        <Card className="max-w-md w-full border-border bg-card text-center p-8">
+          <Trophy className="w-16 h-16 text-primary mx-auto mb-4" />
+          <h2 className="text-2xl font-headline font-bold mb-2">Authentication Required</h2>
+          <p className="text-muted-foreground mb-6">Please log in to view competition results and leaderboards.</p>
+          <Button asChild className="w-full bg-primary">
+            <Link href="/">Back to Login</Link>
+          </Button>
+        </Card>
+      </div>
+    );
+  }
 
   return (
     <div className="flex min-h-screen bg-background">
