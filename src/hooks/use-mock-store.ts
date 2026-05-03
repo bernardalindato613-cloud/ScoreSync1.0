@@ -2,18 +2,20 @@
 "use client";
 
 import { useState, useEffect } from 'react';
-import { Event, UserProfile, Score, Result } from '@/lib/types';
+import { Event, UserProfile, Score, Result, UserRole } from '@/lib/types';
 import { MOCK_EVENTS, MOCK_SCORES, MOCK_USERS } from '@/lib/mock-data';
 
 // Singleton-ish state for the duration of the session
 let globalEvents = [...MOCK_EVENTS];
 let globalScores = [...MOCK_SCORES];
 let globalResults: Result[] = [];
+let globalUsers = [...MOCK_USERS];
 
 export function useMockStore() {
   const [events, setEvents] = useState<Event[]>(globalEvents);
   const [scores, setScores] = useState<Score[]>(globalScores);
   const [results, setResults] = useState<Result[]>(globalResults);
+  const [users, setUsers] = useState<UserProfile[]>(globalUsers);
   const [currentUser, setCurrentUser] = useState<UserProfile | null>(null);
 
   useEffect(() => {
@@ -21,8 +23,9 @@ export function useMockStore() {
     setEvents(globalEvents);
     setScores(globalScores);
     setResults(globalResults);
+    setUsers(globalUsers);
     
-    // Check for stored user, but don't auto-login if empty
+    // Check for stored user
     const stored = localStorage.getItem('cloudtab_user');
     if (stored) {
       setCurrentUser(JSON.parse(stored));
@@ -70,10 +73,29 @@ export function useMockStore() {
     localStorage.removeItem('cloudtab_user');
   };
 
-  const login = (role: 'admin' | 'judge' | 'organizer') => {
-    const user = MOCK_USERS.find(u => u.role === role) || MOCK_USERS[0];
-    setCurrentUser(user);
-    localStorage.setItem('cloudtab_user', JSON.stringify(user));
+  const login = (roleOrEmail: string) => {
+    // Basic login simulation
+    const user = globalUsers.find(u => u.role === roleOrEmail || u.email === roleOrEmail);
+    if (user) {
+      setCurrentUser(user);
+      localStorage.setItem('cloudtab_user', JSON.stringify(user));
+      return user;
+    }
+    return null;
+  };
+
+  const register = (name: string, email: string, role: UserRole) => {
+    const newUser: UserProfile = {
+      uid: `user-${Date.now()}`,
+      name,
+      email,
+      role
+    };
+    globalUsers = [...globalUsers, newUser];
+    setUsers(globalUsers);
+    setCurrentUser(newUser);
+    localStorage.setItem('cloudtab_user', JSON.stringify(newUser));
+    return newUser;
   };
 
   const updateResultOnChain = (eventId: string, hash: string) => {
@@ -88,11 +110,13 @@ export function useMockStore() {
     events,
     scores,
     results,
+    users,
     currentUser,
     addEvent,
     addScore,
     logout,
     login,
+    register,
     updateResultOnChain
   };
 }

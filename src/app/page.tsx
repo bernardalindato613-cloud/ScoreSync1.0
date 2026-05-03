@@ -19,16 +19,30 @@ import {
   BarChart3,
   ExternalLink,
   Target,
-  Sparkles
+  Sparkles,
+  Search,
+  LogIn,
+  UserPlus,
+  Rocket
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { cn } from '@/lib/utils';
+import { useToast } from '@/hooks/use-toast';
 
 export default function DashboardPage() {
-  const { events, results, scores, currentUser, login } = useMockStore();
+  const { events, results, scores, currentUser, login, register } = useMockStore();
   const [mounted, setMounted] = useState(false);
+  const { toast } = useToast();
+
+  // Login/Register Form States
+  const [authEmail, setAuthEmail] = useState('');
+  const [authName, setAuthName] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
     setMounted(true);
@@ -36,36 +50,95 @@ export default function DashboardPage() {
 
   if (!mounted) return null;
 
+  const handleLogin = (role: 'admin' | 'judge' | 'organizer') => {
+    login(role);
+    toast({ title: "Welcome back!", description: `Logged in as ${role}` });
+  };
+
+  const handleCustomRegister = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!authEmail || !authName) return;
+    setIsSubmitting(true);
+    setTimeout(() => {
+      register(authName, authEmail, 'participant');
+      setIsSubmitting(false);
+      toast({ title: "Account Created", description: "Welcome to CloudTab!" });
+    }, 800);
+  };
+
   if (!currentUser) {
     return (
       <div className="flex min-h-screen bg-background items-center justify-center p-4">
         <Card className="max-w-md w-full border-border bg-card shadow-2xl relative overflow-hidden">
           <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-primary via-accent to-primary" />
-          <CardHeader className="text-center pt-10">
+          <CardHeader className="text-center pt-10 pb-2">
             <div className="mx-auto w-16 h-16 rounded-2xl bg-primary flex items-center justify-center glow-primary mb-6">
               <ShieldCheck className="text-white w-10 h-10" />
             </div>
             <CardTitle className="text-3xl font-headline font-bold text-white tracking-tight">CloudTab</CardTitle>
             <CardDescription className="text-lg">Municipal Competition Infrastructure</CardDescription>
           </CardHeader>
-          <CardContent className="space-y-4 pb-10">
-            <p className="text-center text-muted-foreground mb-8">
-              Authenticate to access the secure tabulation and event management portal.
-            </p>
-            <div className="grid grid-cols-1 gap-3">
-              <Button onClick={() => login('admin')} className="h-12 bg-primary hover:bg-primary/90 gap-3 font-bold text-base">
-                <ShieldCheck className="w-5 h-5" />
-                Login as Administrator
-              </Button>
-              <Button onClick={() => login('organizer')} variant="outline" className="h-12 border-white/10 gap-3 font-medium text-base hover:bg-white/5">
-                <Users className="w-5 h-5" />
-                Login as Organizer
-              </Button>
-              <Button onClick={() => login('judge')} variant="outline" className="h-12 border-white/10 gap-3 font-medium text-base hover:bg-white/5 text-accent border-accent/20">
-                <Trophy className="w-5 h-5" />
-                Login as Judge
-              </Button>
-            </div>
+          <CardContent className="pb-10">
+            <Tabs defaultValue="login" className="w-full">
+              <TabsList className="grid w-full grid-cols-2 mb-8 bg-secondary/50">
+                <TabsTrigger value="login" className="gap-2"><LogIn className="w-4 h-4" /> Login</TabsTrigger>
+                <TabsTrigger value="register" className="gap-2"><UserPlus className="w-4 h-4" /> Register</TabsTrigger>
+              </TabsList>
+              
+              <TabsContent value="login" className="space-y-6">
+                <div className="space-y-3">
+                  <Label className="text-xs uppercase tracking-widest text-muted-foreground font-bold">Quick Access (Mock)</Label>
+                  <div className="grid grid-cols-1 gap-3">
+                    <Button onClick={() => handleLogin('admin')} variant="outline" className="h-12 border-white/10 gap-3 font-bold hover:bg-white/5 justify-start px-6">
+                      <ShieldCheck className="w-5 h-5 text-primary" />
+                      Login as Administrator
+                    </Button>
+                    <Button onClick={() => handleLogin('organizer')} variant="outline" className="h-12 border-white/10 gap-3 font-medium hover:bg-white/5 justify-start px-6">
+                      <Users className="w-5 h-5 text-accent" />
+                      Login as Organizer
+                    </Button>
+                    <Button onClick={() => handleLogin('judge')} variant="outline" className="h-12 border-white/10 gap-3 font-medium hover:bg-white/5 justify-start px-6">
+                      <Trophy className="w-5 h-5 text-yellow-400" />
+                      Login as Judge
+                    </Button>
+                  </div>
+                </div>
+              </TabsContent>
+
+              <TabsContent value="register" className="space-y-4">
+                <form onSubmit={handleCustomRegister} className="space-y-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="name">Full Name</Label>
+                    <Input 
+                      id="name" 
+                      placeholder="Jane Doe" 
+                      className="bg-secondary/30 border-white/10" 
+                      value={authName}
+                      onChange={(e) => setAuthName(e.target.value)}
+                      required
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="email">Email Address</Label>
+                    <Input 
+                      id="email" 
+                      type="email" 
+                      placeholder="jane@example.com" 
+                      className="bg-secondary/30 border-white/10"
+                      value={authEmail}
+                      onChange={(e) => setAuthEmail(e.target.value)}
+                      required
+                    />
+                  </div>
+                  <Button type="submit" className="w-full bg-primary font-bold h-12 mt-2" disabled={isSubmitting}>
+                    {isSubmitting ? <Clock className="animate-spin w-5 h-5" /> : "Create Participant Account"}
+                  </Button>
+                  <p className="text-[10px] text-center text-muted-foreground mt-4">
+                    By registering, you agree to our municipal data integrity protocols.
+                  </p>
+                </form>
+              </TabsContent>
+            </Tabs>
           </CardContent>
         </Card>
       </div>
@@ -134,13 +207,6 @@ export default function DashboardPage() {
               </Button>
             </CardContent>
           </Card>
-          <Card className="border-border bg-card bg-primary/5 border-primary/20">
-            <CardHeader><CardTitle className="text-lg text-primary">Admin Quick Tasks</CardTitle></CardHeader>
-            <CardContent className="space-y-2">
-              <Button className="w-full bg-primary hover:bg-primary/90 font-bold" size="sm">Freeze Tabulation</Button>
-              <Button variant="outline" className="w-full border-primary/20 text-primary hover:bg-primary/10" size="sm">Export Master Audit</Button>
-            </CardContent>
-          </Card>
         </div>
       </div>
     </div>
@@ -192,24 +258,6 @@ export default function DashboardPage() {
             ))}
           </CardContent>
         </Card>
-        <Card className="border-border bg-card overflow-hidden">
-          <div className="p-4 bg-accent/10 border-b border-accent/20 flex items-center justify-between">
-            <span className="text-accent text-xs font-bold uppercase tracking-widest">Sustainability Dashboard</span>
-            <Leaf className="w-4 h-4 text-accent" />
-          </div>
-          <CardContent className="flex flex-col items-center text-center py-10">
-            <div className="w-20 h-20 rounded-full bg-accent/20 flex items-center justify-center mb-6 glow-accent">
-              <Sparkles className="w-10 h-10 text-accent" />
-            </div>
-            <h3 className="text-2xl font-bold mb-2 text-white">Efficiency Hero</h3>
-            <p className="text-sm text-muted-foreground mb-8 max-w-[280px] leading-relaxed">
-              By using digital tabulation, you've saved an estimated 4,200 sheets of paper and reduced operational carbon by 12%.
-            </p>
-            <Button className="bg-accent text-accent-foreground font-bold h-11 px-8 shadow-lg shadow-accent/20" asChild>
-              <Link href="/sustainability">Analyze Full Impact</Link>
-            </Button>
-          </CardContent>
-        </Card>
       </div>
     </div>
   );
@@ -235,15 +283,14 @@ export default function DashboardPage() {
         ))}
       </div>
       
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        <Card className="lg:col-span-2 border-border bg-card">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <Card className="border-border bg-card">
           <CardHeader className="border-b border-white/5">
             <CardTitle className="text-xl">Active Judging Assignments</CardTitle>
-            <CardDescription>Select a competition below to open your secure scoring sheet.</CardDescription>
           </CardHeader>
           <CardContent className="p-0">
             <div className="divide-y divide-white/5">
-              {events.map((e, idx) => {
+              {events.map((e) => {
                 const isCompleted = scores.some(s => s.eventId === e.id && s.judgeId === currentUser.uid);
                 return (
                   <div key={e.id} className="p-6 flex items-center justify-between hover:bg-white/[0.02] transition-colors">
@@ -256,22 +303,11 @@ export default function DashboardPage() {
                       </div>
                       <div>
                         <h4 className="font-bold text-white text-base">{e.name}</h4>
-                        <div className="flex gap-3 items-center mt-1">
-                          <Badge variant="outline" className="text-[9px] font-bold uppercase tracking-widest">{e.category}</Badge>
-                          <span className="text-[10px] text-muted-foreground uppercase font-bold tracking-widest">Deadline: {new Date(e.date).toLocaleDateString()}</span>
-                        </div>
+                        <Badge variant="outline" className="text-[9px] font-bold uppercase mt-1">{e.category}</Badge>
                       </div>
                     </div>
-                    <Button 
-                      className={cn(
-                        "font-bold h-10 px-6",
-                        isCompleted ? "bg-secondary hover:bg-secondary/80 text-white" : "bg-primary hover:bg-primary/80"
-                      )} 
-                      asChild
-                    >
-                      <Link href={`/events/${e.id}`}>
-                        {isCompleted ? "View Entry" : "Start Scoring"}
-                      </Link>
+                    <Button variant={isCompleted ? "secondary" : "default"} asChild>
+                      <Link href={`/events/${e.id}`}>{isCompleted ? "View Entry" : "Start Scoring"}</Link>
                     </Button>
                   </div>
                 );
@@ -279,32 +315,83 @@ export default function DashboardPage() {
             </div>
           </CardContent>
         </Card>
-        <Card className="border-border bg-card overflow-hidden">
+      </div>
+    </div>
+  );
+
+  const renderParticipantDashboard = () => (
+    <div className="space-y-8">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        {[
+          { label: 'Active Competitions', value: events.length, icon: Rocket, color: 'text-primary' },
+          { label: 'Rankings Published', value: results.length, icon: Trophy, color: 'text-accent' },
+          { label: 'Global Ranking', value: '#12', icon: Target, color: 'text-blue-400' }
+        ].map((stat) => (
+          <Card key={stat.label} className="border-border bg-card shadow-lg hover:border-primary/50 transition-all group overflow-hidden">
+            <CardContent className="p-6">
+              <div className="flex items-center justify-between mb-4">
+                <div className={cn("p-2 rounded-lg bg-white/5", stat.color)}><stat.icon className="w-6 h-6 group-hover:scale-110 transition-transform" /></div>
+                <Badge variant="secondary" className="bg-secondary/50 text-[10px] uppercase font-bold tracking-widest">Normal</Badge>
+              </div>
+              <h3 className="text-muted-foreground text-xs font-bold mb-1 uppercase tracking-widest">{stat.label}</h3>
+              <div className="text-3xl font-bold font-headline text-white">{stat.value}</div>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <Card className="lg:col-span-2 border-border bg-card">
           <CardHeader className="border-b border-white/5">
-            <CardTitle className="text-lg">My Integrity Score</CardTitle>
+            <CardTitle>My Competition Entries</CardTitle>
+            <CardDescription>View your scores and real-time tabulation results.</CardDescription>
           </CardHeader>
-          <CardContent className="py-8 flex flex-col items-center text-center">
-             <div className="relative mb-6">
-               <div className="w-24 h-24 rounded-full border-4 border-accent/20 flex items-center justify-center bg-accent/5">
-                  <span className="text-3xl font-headline font-bold text-accent">98</span>
-               </div>
-               <div className="absolute -top-1 -right-1 w-8 h-8 rounded-full bg-accent flex items-center justify-center glow-accent border-4 border-card">
-                  <ShieldCheck className="w-4 h-4 text-accent-foreground" />
-               </div>
-             </div>
-             <h4 className="font-bold text-white mb-2">High Reliability</h4>
-             <p className="text-xs text-muted-foreground leading-relaxed">
-               Your scoring consistency is within the top 5% of certified municipal judges.
-             </p>
-             <div className="mt-8 w-full space-y-3">
-                <div className="flex justify-between text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
-                  <span>Audit Verification Rate</span>
-                  <span className="text-accent">100%</span>
+          <CardContent className="p-0">
+            <div className="divide-y divide-white/5">
+              {events.map((e) => {
+                const result = results.find(r => r.eventId === e.id);
+                return (
+                  <div key={e.id} className="p-6 flex items-center justify-between hover:bg-white/[0.02] transition-colors">
+                    <div className="flex items-center gap-5">
+                      <div className="w-12 h-12 rounded-xl bg-secondary/50 flex items-center justify-center font-bold text-primary">
+                        {e.name.charAt(0)}
+                      </div>
+                      <div>
+                        <h4 className="font-bold text-white text-base">{e.name}</h4>
+                        <p className="text-[10px] text-muted-foreground uppercase tracking-widest font-bold">{e.location}</p>
+                      </div>
+                    </div>
+                    <div className="text-right">
+                       <div className="text-2xl font-headline font-bold text-accent">{result ? result.average.toFixed(1) : '---'}</div>
+                       <div className="text-[10px] text-muted-foreground uppercase font-bold">Live Avg</div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </CardContent>
+        </Card>
+        
+        <Card className="border-border bg-card">
+          <CardHeader className="bg-primary/5 border-b border-white/5">
+            <CardTitle className="text-lg">Municipal Leaderboard</CardTitle>
+          </CardHeader>
+          <CardContent className="p-4 space-y-4">
+            {[...results].sort((a,b) => b.average - a.average).slice(0, 5).map((res, i) => (
+              <div key={res.eventId} className="flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <span className="text-xs font-bold text-muted-foreground">0{i+1}</span>
+                  <span className="text-sm font-medium text-white truncate max-w-[120px]">{events.find(e => e.id === res.eventId)?.name}</span>
                 </div>
-                <div className="h-1.5 w-full bg-secondary rounded-full overflow-hidden">
-                  <div className="h-full bg-accent w-full" />
-                </div>
-             </div>
+                <Badge className="bg-accent/20 text-accent border-none font-bold">{res.average.toFixed(1)}</Badge>
+              </div>
+            ))}
+            {results.length === 0 && (
+              <p className="text-center text-xs text-muted-foreground py-10 italic">No rankings published yet.</p>
+            )}
+            <Button variant="ghost" className="w-full text-xs text-primary mt-2" asChild>
+              <Link href="/results">View All Standings <ArrowUpRight className="w-3 h-3" /></Link>
+            </Button>
           </CardContent>
         </Card>
       </div>
@@ -323,7 +410,8 @@ export default function DashboardPage() {
             <p className="text-muted-foreground text-lg">
               {currentUser.role === 'admin' ? 'Monitoring municipal tabulation infrastructure and data integrity.' :
                currentUser.role === 'organizer' ? 'Managing municipal competitions and ecological assessments.' :
-               'Secure judicial scoring portal and assignment history.'}
+               currentUser.role === 'judge' ? 'Secure judicial scoring portal and assignment history.' :
+               'Viewing competition entry status and global municipal standings.'}
             </p>
           </div>
           <div className="text-right">
@@ -335,6 +423,7 @@ export default function DashboardPage() {
         {currentUser.role === 'admin' && renderAdminDashboard()}
         {currentUser.role === 'organizer' && renderOrganizerDashboard()}
         {currentUser.role === 'judge' && renderJudgeDashboard()}
+        {currentUser.role === 'participant' && renderParticipantDashboard()}
       </main>
     </div>
   );
