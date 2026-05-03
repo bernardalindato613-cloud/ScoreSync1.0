@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useEffect } from 'react';
@@ -12,7 +13,8 @@ import {
   LogOut, 
   ChevronRight,
   UserCircle,
-  LogIn
+  LogIn,
+  Search
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useMockStore } from '@/hooks/use-mock-store';
@@ -60,30 +62,32 @@ export function SidebarNav() {
     },
   ];
 
+  if (!mounted) return null;
+
   return (
     <div className="flex flex-col h-full bg-card border-r border-border w-64 fixed left-0 top-0 z-40">
-      <div className="p-6">
-        <div className="flex items-center gap-2 mb-8">
-          <div className="w-10 h-10 rounded-xl bg-primary flex items-center justify-center glow-primary">
-            <ShieldCheck className="text-white w-6 h-6" />
+      <div className="p-8">
+        <div className="flex items-center gap-3 mb-12">
+          <div className="w-12 h-12 rounded-2xl bg-primary flex items-center justify-center glow-primary">
+            <ShieldCheck className="text-white w-7 h-7" />
           </div>
-          <span className="text-xl font-headline font-bold tracking-tight text-white">CloudTab</span>
+          <span className="text-2xl font-headline font-bold tracking-tighter text-white">CloudTab</span>
         </div>
 
-        <nav className="space-y-1">
+        <nav className="space-y-2">
           {routes.map((route) => (
             <Link
               key={route.href}
               href={route.href}
               className={cn(
-                "group flex items-center justify-between px-3 py-2.5 text-sm font-medium rounded-lg transition-all duration-200",
+                "group flex items-center justify-between px-4 py-3 text-sm font-bold rounded-xl transition-all duration-300",
                 route.active 
-                  ? "bg-primary text-primary-foreground" 
-                  : "text-muted-foreground hover:text-white hover:bg-secondary"
+                  ? "bg-primary text-primary-foreground shadow-lg shadow-primary/20 translate-x-1" 
+                  : "text-muted-foreground hover:text-white hover:bg-secondary hover:translate-x-1"
               )}
             >
-              <div className="flex items-center gap-3">
-                <route.icon className={cn("w-5 h-5", route.active ? "text-white" : "text-primary")} />
+              <div className="flex items-center gap-4">
+                <route.icon className={cn("w-5 h-5 transition-transform group-hover:scale-110", route.active ? "text-white" : "text-primary")} />
                 {route.label}
               </div>
               {route.active && <ChevronRight className="w-4 h-4" />}
@@ -92,16 +96,16 @@ export function SidebarNav() {
         </nav>
       </div>
 
-      <div className="mt-auto p-6 space-y-4">
-        {mounted && currentUser ? (
-          <>
-            <div className="flex items-center gap-3 p-3 rounded-xl bg-secondary/50 border border-white/5">
-              <div className="w-10 h-10 rounded-full bg-muted flex items-center justify-center border border-primary/20">
-                <UserCircle className="w-6 h-6 text-primary" />
+      <div className="mt-auto p-8 space-y-4">
+        {currentUser ? (
+          <div className="space-y-4 animate-in slide-in-from-bottom-2 duration-300">
+            <div className="flex items-center gap-4 p-4 rounded-2xl bg-secondary/50 border border-white/5">
+              <div className="w-12 h-12 rounded-full bg-muted flex items-center justify-center border-2 border-primary/20 shadow-inner">
+                <UserCircle className="w-7 h-7 text-primary" />
               </div>
               <div className="flex flex-col min-w-0">
-                <span className="text-sm font-semibold truncate text-white">{currentUser.name}</span>
-                <span className="text-xs text-muted-foreground uppercase tracking-wider font-bold">
+                <span className="text-sm font-bold truncate text-white">{currentUser.name}</span>
+                <span className="text-[10px] text-muted-foreground uppercase tracking-widest font-black">
                   {currentUser.role}
                 </span>
               </div>
@@ -109,23 +113,21 @@ export function SidebarNav() {
             
             <Button 
               variant="outline" 
-              className="w-full justify-start gap-3 border-white/10 hover:bg-destructive/10 hover:text-destructive hover:border-destructive/20 transition-all"
+              className="w-full justify-start gap-4 h-12 rounded-xl border-white/10 hover:bg-destructive/10 hover:text-destructive hover:border-destructive/20 transition-all font-bold group"
               onClick={logout}
             >
-              <LogOut className="w-4 h-4" />
-              Logout
+              <LogOut className="w-5 h-5 group-hover:-translate-x-1 transition-transform" />
+              Sign Out
             </Button>
-          </>
+          </div>
         ) : (
-          mounted && (
-            <Button 
-              className="w-full justify-start gap-3 bg-primary hover:bg-primary/90 text-white transition-all"
-              onClick={() => login('admin')}
-            >
-              <LogIn className="w-4 h-4" />
-              Login as Admin
-            </Button>
-          )
+          <Button 
+            className="w-full justify-center gap-4 bg-primary hover:bg-primary/90 text-white font-bold h-12 rounded-xl shadow-lg shadow-primary/20"
+            onClick={() => login('admin')}
+          >
+            <LogIn className="w-5 h-5" />
+            Quick Access
+          </Button>
         )}
       </div>
     </div>

@@ -1,17 +1,33 @@
 
 "use client";
 
-import { useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect } from 'react';
 import { Event, UserProfile, Score, Result, UserRole } from '@/lib/types';
 import { MOCK_EVENTS, MOCK_SCORES, MOCK_USERS } from '@/lib/mock-data';
 
-// Singleton-ish state for the duration of the session
+interface MockStoreContextType {
+  events: Event[];
+  scores: Score[];
+  results: Result[];
+  users: UserProfile[];
+  currentUser: UserProfile | null;
+  addEvent: (event: Event) => void;
+  addScore: (score: Score) => void;
+  logout: () => void;
+  login: (roleOrEmail: string) => UserProfile | null;
+  register: (name: string, email: string, role: UserRole) => UserProfile;
+  updateResultOnChain: (eventId: string, hash: string) => void;
+}
+
+const MockStoreContext = createContext<MockStoreContextType | undefined>(undefined);
+
+// Module-level globals to persist data across re-mounts during the session
 let globalEvents = [...MOCK_EVENTS];
 let globalScores = [...MOCK_SCORES];
 let globalResults: Result[] = [];
 let globalUsers = [...MOCK_USERS];
 
-export function useMockStore() {
+export function MockStoreProvider({ children }: { children: React.ReactNode }) {
   const [events, setEvents] = useState<Event[]>(globalEvents);
   const [scores, setScores] = useState<Score[]>(globalScores);
   const [results, setResults] = useState<Result[]>(globalResults);
@@ -19,13 +35,6 @@ export function useMockStore() {
   const [currentUser, setCurrentUser] = useState<UserProfile | null>(null);
 
   useEffect(() => {
-    // Initial load
-    setEvents(globalEvents);
-    setScores(globalScores);
-    setResults(globalResults);
-    setUsers(globalUsers);
-    
-    // Check for stored user
     const stored = localStorage.getItem('cloudtab_user');
     if (stored) {
       setCurrentUser(JSON.parse(stored));
@@ -34,7 +43,7 @@ export function useMockStore() {
 
   const addEvent = (event: Event) => {
     globalEvents = [event, ...globalEvents];
-    setEvents(globalEvents);
+    setEvents([...globalEvents]);
   };
 
   const addScore = (score: Score) => {
@@ -42,7 +51,7 @@ export function useMockStore() {
       throw new Error("Score already submitted by this judge.");
     }
     globalScores = [...globalScores, score];
-    setScores(globalScores);
+    setScores([...globalScores]);
     computeResult(score.eventId);
   };
 
@@ -74,7 +83,6 @@ export function useMockStore() {
   };
 
   const login = (roleOrEmail: string) => {
-    // Basic login simulation
     const user = globalUsers.find(u => u.role === roleOrEmail || u.email === roleOrEmail);
     if (user) {
       setCurrentUser(user);
@@ -92,7 +100,7 @@ export function useMockStore() {
       role
     };
     globalUsers = [...globalUsers, newUser];
-    setUsers(globalUsers);
+    setUsers([...globalUsers]);
     setCurrentUser(newUser);
     localStorage.setItem('cloudtab_user', JSON.stringify(newUser));
     return newUser;
@@ -106,17 +114,20 @@ export function useMockStore() {
     }
   };
 
-  return {
-    events,
-    scores,
-    results,
-    users,
-    currentUser,
-    addEvent,
-    addScore,
-    logout,
-    login,
-    register,
-    updateResultOnChain
-  };
+  return (
+    <MockStoreContext.Provider value={{
+      events, scores, results, users, currentUser,
+      addEvent, addScore, logout, login, register, updateResultOnChain
+    }}>
+      {children}
+    </MockStoreContext.Provider>
+  );
+}
+
+export function useMockStore() {
+  const context = useContext(MockStoreContext);
+  if (context === undefined) {
+    throw new Error('useMockStore must be used within a MockStoreProvider');
+  }
+  return context;
 }
