@@ -112,7 +112,7 @@ export default function ResultsPage() {
              <Table>
                 <TableHeader className="bg-secondary/30">
                   <TableRow>
-                    <TableHead className="text-muted-foreground">Event Rank</TableHead>
+                    <TableHead className="text-muted-foreground">Rank</TableHead>
                     <TableHead className="text-muted-foreground">Competition Name</TableHead>
                     <TableHead className="text-muted-foreground">Category</TableHead>
                     <TableHead className="text-muted-foreground text-center">Score</TableHead>
