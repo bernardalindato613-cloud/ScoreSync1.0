@@ -1,5 +1,6 @@
 "use client";
 
+import { useState, useEffect } from 'react';
 import { SidebarNav } from '@/components/layout/sidebar-nav';
 import { useMockStore } from '@/hooks/use-mock-store';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -19,6 +20,11 @@ import Link from 'next/link';
 
 export default function EventsPage() {
   const { events } = useMockStore();
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   return (
     <div className="flex min-h-screen bg-background">
@@ -72,7 +78,7 @@ export default function EventsPage() {
                 <div className="space-y-3 mb-6">
                   <div className="flex items-center gap-2 text-sm text-muted-foreground">
                     <CalendarIcon className="w-4 h-4 text-primary" />
-                    {new Date(event.date).toLocaleDateString('en-US', { dateStyle: 'long' })}
+                    {mounted ? new Date(event.date).toLocaleDateString('en-US', { dateStyle: 'long' }) : '...'}
                   </div>
                   <div className="flex items-center gap-2 text-sm text-muted-foreground">
                     <MapPin className="w-4 h-4 text-primary" />

@@ -1,5 +1,6 @@
 "use client";
 
+import { useState, useEffect } from 'react';
 import { SidebarNav } from '@/components/layout/sidebar-nav';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { useMockStore } from '@/hooks/use-mock-store';
@@ -20,6 +21,11 @@ import { cn } from '@/lib/utils';
 
 export default function DashboardPage() {
   const { events, results, scores } = useMockStore();
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   const stats = [
     { label: 'Active Events', value: events.length, icon: Calendar, color: 'text-primary' },
@@ -115,7 +121,9 @@ export default function DashboardPage() {
                         <p className="text-sm text-foreground">
                           Judge <span className="text-primary font-bold">{score.judgeName || 'Anonymous'}</span> submitted a score of <span className="font-headline font-bold">{score.score}</span> for {events.find(e => e.id === score.eventId)?.name}.
                         </p>
-                        <span className="text-xs text-muted-foreground">{new Date(score.createdAt).toLocaleTimeString()}</span>
+                        <span className="text-xs text-muted-foreground">
+                          {mounted ? new Date(score.createdAt).toLocaleTimeString() : '...'}
+                        </span>
                       </div>
                     </div>
                   ))}

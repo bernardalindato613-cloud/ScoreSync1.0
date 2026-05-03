@@ -34,8 +34,13 @@ export default function EventDetailsPage({ params }: { params: Promise<{ id: str
   
   const [scoreInput, setScoreInput] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [event, setEvent] = useState(events.find(e => e.id === id));
+  const [mounted, setMounted] = useState(false);
   
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  const event = events.find(e => e.id === id);
   const eventScores = scores.filter(s => s.eventId === id);
   const result = results.find(r => r.eventId === id);
   
@@ -95,7 +100,9 @@ export default function EventDetailsPage({ params }: { params: Promise<{ id: str
             <div>
               <div className="flex items-center gap-3 mb-2">
                 <Badge className="bg-primary/20 text-primary border-primary/20">{event.category}</Badge>
-                <span className="text-muted-foreground text-sm">{new Date(event.date).toLocaleDateString()}</span>
+                <span className="text-muted-foreground text-sm">
+                  {mounted ? new Date(event.date).toLocaleDateString() : '...'}
+                </span>
               </div>
               <h1 className="text-4xl font-headline font-bold text-white tracking-tight">{event.name}</h1>
             </div>
@@ -157,7 +164,9 @@ export default function EventDetailsPage({ params }: { params: Promise<{ id: str
                           <UserCircle className="w-8 h-8 text-primary" />
                           <div>
                             <div className="text-sm font-bold text-white">{s.judgeName}</div>
-                            <div className="text-[10px] text-muted-foreground uppercase tracking-wider">{new Date(s.createdAt).toLocaleTimeString()}</div>
+                            <div className="text-[10px] text-muted-foreground uppercase tracking-wider">
+                              {mounted ? new Date(s.createdAt).toLocaleTimeString() : '...'}
+                            </div>
                           </div>
                         </div>
                         <div className="text-xl font-headline font-bold text-primary">{s.score}</div>
