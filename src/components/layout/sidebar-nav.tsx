@@ -1,5 +1,6 @@
 "use client";
 
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { 
@@ -10,7 +11,8 @@ import {
   Leaf, 
   LogOut, 
   ChevronRight,
-  UserCircle
+  UserCircle,
+  LogIn
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useMockStore } from '@/hooks/use-mock-store';
@@ -18,7 +20,12 @@ import { Button } from '@/components/ui/button';
 
 export function SidebarNav() {
   const pathname = usePathname();
-  const { currentUser, logout } = useMockStore();
+  const { currentUser, logout, login } = useMockStore();
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   const routes = [
     {
@@ -86,26 +93,40 @@ export function SidebarNav() {
       </div>
 
       <div className="mt-auto p-6 space-y-4">
-        <div className="flex items-center gap-3 p-3 rounded-xl bg-secondary/50 border border-white/5">
-          <div className="w-10 h-10 rounded-full bg-muted flex items-center justify-center border border-primary/20">
-            <UserCircle className="w-6 h-6 text-primary" />
-          </div>
-          <div className="flex flex-col min-w-0">
-            <span className="text-sm font-semibold truncate text-white">{currentUser?.name}</span>
-            <span className="text-xs text-muted-foreground uppercase tracking-wider font-bold">
-              {currentUser?.role}
-            </span>
-          </div>
-        </div>
-        
-        <Button 
-          variant="outline" 
-          className="w-full justify-start gap-3 border-white/10 hover:bg-destructive/10 hover:text-destructive hover:border-destructive/20 transition-all"
-          onClick={logout}
-        >
-          <LogOut className="w-4 h-4" />
-          Logout
-        </Button>
+        {mounted && currentUser ? (
+          <>
+            <div className="flex items-center gap-3 p-3 rounded-xl bg-secondary/50 border border-white/5">
+              <div className="w-10 h-10 rounded-full bg-muted flex items-center justify-center border border-primary/20">
+                <UserCircle className="w-6 h-6 text-primary" />
+              </div>
+              <div className="flex flex-col min-w-0">
+                <span className="text-sm font-semibold truncate text-white">{currentUser.name}</span>
+                <span className="text-xs text-muted-foreground uppercase tracking-wider font-bold">
+                  {currentUser.role}
+                </span>
+              </div>
+            </div>
+            
+            <Button 
+              variant="outline" 
+              className="w-full justify-start gap-3 border-white/10 hover:bg-destructive/10 hover:text-destructive hover:border-destructive/20 transition-all"
+              onClick={logout}
+            >
+              <LogOut className="w-4 h-4" />
+              Logout
+            </Button>
+          </>
+        ) : (
+          mounted && (
+            <Button 
+              className="w-full justify-start gap-3 bg-primary hover:bg-primary/90 text-white transition-all"
+              onClick={() => login('admin')}
+            >
+              <LogIn className="w-4 h-4" />
+              Login as Admin
+            </Button>
+          )
+        )}
       </div>
     </div>
   );

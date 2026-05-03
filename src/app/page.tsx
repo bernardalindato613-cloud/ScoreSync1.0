@@ -8,9 +8,8 @@ import {
   Calendar, 
   Trophy, 
   ShieldCheck, 
-  TrendingUp, 
+  Activity, 
   Users,
-  Activity,
   ArrowUpRight,
   Leaf
 } from 'lucide-react';
